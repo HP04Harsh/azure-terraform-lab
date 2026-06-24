@@ -1,0 +1,48 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  tf_path: '$(System.DefaultWorkingDirectory)/terraform
+  azureServiceConnection: 'My-Azure-Service-Connection' // create though azure devops
+
+steps:
+# 1. Install Terraform
+- task: TerraformInstaller@0
+  inputs:
+    terraformVersion: 'latest'
+
+# 2. Terraform Init
+- task: TerraformTaskV4@4
+  displayName: 'Terraform Init'
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    workingDirectory: $(tf_path)
+    backendServiceArm: $(azureServiceConnection)
+    backendAzureRmResourceGroupName: 'terraform-storage-rg'
+    backendAzureRmStorageAccountName: 'tfstateaccount123'
+    backendAzureRmContainerName: 'tfstate-container'
+    backendAzureRmKey: 'prod.tfstate'
+
+# 3. Terraform Plan
+- task: TerraformTaskV4@4
+  displayName: 'Terraform Plan'
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    workingDirectory: $(tf_path)
+    environmentServiceNameAzureRM: $(azureServiceConnection)
+    commandOptions: '-var-file=prod.tfvars -out=tfplan'
+
+# 4. Terraform Apply
+- task: TerraformTaskV4@4
+  displayName: 'Terraform Apply'
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    workingDirectory: $(tf_path)
+    environmentServiceNameAzureRM: $(azureServiceConnection)
+    commandOptions: 'tfplan'
