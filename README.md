@@ -39,10 +39,16 @@ The repository is organized by service, including:
 ```
 1.  git clone https://github.com/HP04Harsh/azure-terraform-lab.git
     
-2.  cd azure-terraform-lab/Linux\_Machine
+2.  cd azure-terraform-lab/
     
-3.  terraform initterraform planterraform apply
-``` 
+3.  terraform init
+
+4.  terraform plan
+
+5.  terraform apply
+```
+## Note: 
+Please be cautious while working! Delete the resource after done otherwise cost you on cloud. I just showed the implementation you have to write basic things manually by you like rg, vnet etc.
 
 📝 License
 ----------
